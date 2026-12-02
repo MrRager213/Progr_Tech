@@ -7,6 +7,5 @@ class Archer(Unit, Attacker, Moveable):
     def attack(self, unit):
         unit.receiveDamage(10)
 
-    def move(self, x=int, y=int):
-        self.x = x
-        self.y = y
+    def move(self, x: int, y: int):
+        self._set_position(x, y)

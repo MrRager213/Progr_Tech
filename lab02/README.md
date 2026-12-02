@@ -43,34 +43,38 @@ lab02/
 
 Был создан базовый класс `GameObject`, от которого наследуются все игровые объекты.
 
-Класс содержит следующие атрибуты:
+Класс содержит следующие приватные атрибуты:
 
-- `id` — идентификатор объекта, тип `int`;
-- `name` — название объекта, тип `str`;
-- `x` — координата по оси X, тип `int`;
-- `y` — координата по оси Y, тип `int`.
+- `__id` — идентификатор объекта, тип `int`;
+- `__name` — название объекта, тип `str`;
+- `__x` — координата по оси X, тип `int`;
+- `__y` — координата по оси Y, тип `int`.
 
-Для получения значений атрибутов реализованы методы `getId()`, `getName()`, `getX()` и `getY()`.
+Приватные поля нельзя получать напрямую извне класса. Для чтения значений реализованы методы `getId()`, `getName()`, `getX()` и `getY()`. Изменение координат выполняется защищённым методом `_set_position()`, который используют перемещаемые наследники.
 
 ```python
 class GameObject:
-    def __init__(self, id=int, name=str, x=int, y=int):
-        self.id = id
-        self.name = name
-        self.x = x
-        self.y = y
+    def __init__(self, id: int, name: str, x: int, y: int):
+        self.__id = id
+        self.__name = name
+        self.__x = x
+        self.__y = y
 
     def getId(self):
-        return self.id
+        return self.__id
 
     def getName(self):
-        return self.name
+        return self.__name
 
     def getX(self):
-        return self.x
+        return self.__x
 
     def getY(self):
-        return self.y
+        return self.__y
+
+    def _set_position(self, x: int, y: int):
+        self.__x = x
+        self.__y = y
 ```
 
 ### 2. Создание интерфейсов Attacker и Moveable
@@ -91,7 +95,7 @@ class Attacker(ABC):
 ```python
 class Moveable(ABC):
     @abstractmethod
-    def move(self, x=int, y=int):
+    def move(self, x: int, y: int):
         pass
 ```
 
@@ -99,7 +103,7 @@ class Moveable(ABC):
 
 Класс `Unit` наследуется от `GameObject` и описывает игровые подразделения.
 
-Дополнительно он содержит атрибут `hp` типа `float`, отвечающий за количество здоровья.
+Дополнительно он содержит приватный атрибут `__hp` типа `float`, отвечающий за количество здоровья.
 
 В классе реализованы следующие методы:
 
@@ -109,18 +113,18 @@ class Moveable(ABC):
 
 ```python
 class Unit(GameObject):
-    def __init__(self, id=int, name=str, x=int, y=int, hp=float):
+    def __init__(self, id: int, name: str, x: int, y: int, hp: float):
         super().__init__(id, name, x, y)
-        self.hp = hp
+        self.__hp = hp
 
     def isAlive(self):
-        return self.hp > 0
+        return self.__hp > 0
 
     def getHp(self):
-        return self.hp
+        return self.__hp
 
-    def receiveDamage(self, damage=float):
-        self.hp = max(0, self.hp - damage)
+    def receiveDamage(self, damage: float):
+        self.__hp = max(0, self.__hp - damage)
 ```
 
 ### 4. Создание класса Archer
@@ -137,27 +141,26 @@ class Archer(Unit, Attacker, Moveable):
     def attack(self, unit):
         unit.receiveDamage(10)
 
-    def move(self, x=int, y=int):
-        self.x = x
-        self.y = y
+    def move(self, x: int, y: int):
+        self._set_position(x, y)
 ```
 
 ### 5. Создание класса Building
 
 Класс `Building` наследуется от `GameObject` и описывает игровые постройки.
 
-Дополнительно содержит атрибут `built` типа `bool`, который определяет, завершено ли строительство.
+Дополнительно содержит приватный атрибут `__built` типа `bool`, который определяет, завершено ли строительство.
 
 Метод `isBuilt()` возвращает значение типа `bool`.
 
 ```python
 class Building(GameObject):
-    def __init__(self, id=int, name=str, x=int, y=int, built=bool):
-        super().__init__(id, name=str, x=int, y=int)
-        self.built = built
+    def __init__(self, id: int, name: str, x: int, y: int, built: bool):
+        super().__init__(id, name, x, y)
+        self.__built = built
 
     def isBuilt(self):
-        return self.built
+        return self.__built
 ```
 
 ### 6. Создание классов Fort и MobileHome
@@ -211,112 +214,34 @@ archer2 = Archer(2, "Лучник", 5, 10, 100)
 fort = Fort(3, "Форт", 3, 4, True)
 house = MobileHome(4, "Мобильное строение", 7, 8, True)
 
-print("Здоровье первого лучника:", archer1.getHp())
+print(
+    "Первый лучник:",
+    archer1.getId(),
+    archer1.getName(),
+    f"координаты ({archer1.getX()}, {archer1.getY()}),",
+    f"здоровье {archer1.getHp()}",
+)
 
 archer2.attack(archer1)
-print("Здоровье первого лучника после пропущенной атаки:", archer1.getHp())
+fort.attack(archer1)
+print("Здоровье после атак:", archer1.getHp())
+print("Лучник жив:", archer1.isAlive())
 
 house.move(10, 15)
+print("Постройка:", house.getName())
+print("Строительство завершено:", house.isBuilt())
 print("Координаты дома:", house.getX(), house.getY())
 ```
 
 ![картинка2](./pic2.png)
 
-## Листинг программы
+## Инкапсуляция
 
-```python
-from abc import ABC, abstractmethod
+Все данные игровых объектов скрыты в приватных полях: `__id`, `__name`, `__x`, `__y`, `__hp` и `__built`. Внешний код получает значения только через методы `getId()`, `getName()`, `getX()`, `getY()`, `getHp()` и `isBuilt()`.
 
+Методы перемещения не обращаются к координатам напрямую: `Archer` и `MobileHome` вызывают защищённый метод `_set_position()` базового класса. Поэтому изменение координат также остаётся внутри иерархии классов.
 
-class GameObject:
-    def __init__(self, id, name, x, y):
-        self.id = id
-        self.name = name
-        self.x = x
-        self.y = y
-
-    def getId(self):
-        return self.id
-
-    def getName(self):
-        return self.name
-
-    def getX(self):
-        return self.x
-
-    def getY(self):
-        return self.y
-
-
-class Attacker(ABC):
-    @abstractmethod
-    def attack(self, unit):
-        pass
-
-
-class Moveable(ABC):
-    @abstractmethod
-    def move(self, x, y):
-        pass
-
-
-class Unit(GameObject):
-    def __init__(self, id, name, x, y, hp):
-        super().__init__(id, name, x, y)
-        self.hp = hp
-
-    def isAlive(self):
-        return self.hp > 0
-
-    def getHp(self):
-        return self.hp
-
-    def receiveDamage(self, damage):
-        self.hp = max(0, self.hp - damage)
-
-
-class Archer(Unit, Attacker, Moveable):
-    def attack(self, unit):
-        unit.receiveDamage(10)
-
-    def move(self, x, y):
-        self.x = x
-        self.y = y
-
-
-class Building(GameObject):
-    def __init__(self, id, name, x, y, built):
-        super().__init__(id, name, x, y)
-        self.built = built
-
-    def isBuilt(self):
-        return self.built
-
-
-class Fort(Building, Attacker):
-    def attack(self, unit):
-        unit.receiveDamage(25)
-
-
-class MobileHome(Building, Moveable):
-    def move(self, x, y):
-        self.x = x
-        self.y = y
-
-
-archer = Archer(1, "Archer", 5, 10, 100)
-fort = Fort(2, "Fort", 3, 4, True)
-house = MobileHome(3, "MobileHome", 7, 8, True)
-
-fort.attack(archer)
-print("Здоровье лучника:", archer.getHp())
-
-archer.attack(archer)
-print("Здоровье лучника после атаки:", archer.getHp())
-
-house.move(10, 15)
-print("Координаты дома:", house.getX(), house.getY())
-```
+Полный исходный код разделён по файлам в каталоге `src/models`, интерфейсы находятся в `src/contracts`, а демонстрация использования классов — в `src/main.py`.
 
 ## Результат работы
 
@@ -329,6 +254,7 @@ print("Координаты дома:", house.getX(), house.getY())
 5. Использовано обычное и множественное наследование.
 6. Реализованы методы атаки, получения урона и перемещения.
 7. Рассмотрены типы входных и выходных данных методов.
-8. Проверена работа созданных классов и их методов.
+8. Инкапсулированы поля классов; доступ к значениям выполняется через методы чтения.
+9. Проверена работа созданных классов и их методов.
 
 **В результате лабораторной работы освоены основные принципы объектно-ориентированного программирования на языке Python и реализована иерархия игровых объектов.**
