@@ -1,6 +1,8 @@
 from models.GameObject import GameObject
+from abc import ABC, abstractmethod
 
 
-class Attacker(GameObject):
+class Attacker(ABC):
+    @abstractmethod
     def attack(self, unit):
         pass
