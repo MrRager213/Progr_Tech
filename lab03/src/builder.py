@@ -1,78 +1,75 @@
-from abc import ABC, abstractmethod
+class House:
+    foundation: str = ""
+    walls: str = ""
+    roof: str = ""
+    windows: int = 0
+    doors: int = 0
 
-
-class Computer:
-    def __init__(self):
-        self.processor = ""
-        self.memory = ""
-        self.video_card = ""
-        self.disk = ""
-
-    def get_description(self):
+    def __str__(self):
         return (
-            "Процессор: " + self.processor
-            + ", память: " + self.memory
-            + ", видеокарта: " + self.video_card
-            + ", диск: " + self.disk
+            f"Дом:\n"
+            f"Фундамент: {self.foundation}\n"
+            f"Стены: {self.walls}\n"
+            f"Крыша: {self.roof}\n"
+            f"Окна: {self.windows}\n"
+            f"Двери: {self.doors}"
         )
 
 
-class ComputerBuilder(ABC):
+class HouseBuilder:
+
     def __init__(self):
-        self.computer = Computer()
+        self.house = House()
 
-    @abstractmethod
-    def build_processor(self):
-        pass
+    def build_foundation(self):
+        self.house.foundation = "Бетонный фундамент"
+        return self
 
-    @abstractmethod
-    def build_memory(self):
-        pass
+    def build_walls(self):
+        self.house.walls = "Кирпичные стены"
+        return self
 
-    @abstractmethod
-    def build_video_card(self):
-        pass
+    def build_roof(self):
+        self.house.roof = "Черепичная крыша"
+        return self
 
-    @abstractmethod
-    def build_disk(self):
-        pass
+    def install_windows(self, count):
+        self.house.windows = count
+        return self
 
-    def get_result(self):
-        return self.computer
+    def install_doors(self, count):
+        self.house.doors = count
+        return self
 
-
-class GamingComputerBuilder(ComputerBuilder):
-    def build_processor(self):
-        self.computer.processor = "Intel Core i7"
-
-    def build_memory(self):
-        self.computer.memory = "32 GB"
-
-    def build_video_card(self):
-        self.computer.video_card = "GeForce RTX 4070"
-
-    def build_disk(self):
-        self.computer.disk = "SSD 1 TB"
+    def build(self):
+        result = self.house
+        self.house = House()
+        return result
 
 
-class OfficeComputerBuilder(ComputerBuilder):
-    def build_processor(self):
-        self.computer.processor = "Intel Core i3"
+class HouseDirector:
 
-    def build_memory(self):
-        self.computer.memory = "16 GB"
+    def __init__(self, builder):
+        self.builder = builder
 
-    def build_video_card(self):
-        self.computer.video_card = "Встроенная"
+    def build_small_house(self):
+        return (
+            self.builder
+            .build_foundation()
+            .build_walls()
+            .build_roof()
+            .install_windows(4)
+            .install_doors(1)
+            .build()
+        )
 
-    def build_disk(self):
-        self.computer.disk = "SSD 512 GB"
-
-
-class ComputerShop:
-    def create_computer(self, builder):
-        builder.build_processor()
-        builder.build_memory()
-        builder.build_video_card()
-        builder.build_disk()
-        return builder.get_result()
+    def build_large_house(self):
+        return (
+            self.builder
+            .build_foundation()
+            .build_walls()
+            .build_roof()
+            .install_windows(10)
+            .install_doors(3)
+            .build()
+        )

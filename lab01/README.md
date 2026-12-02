@@ -43,8 +43,8 @@ git add .
 Перед созданием коммита были настроены имя пользователя и адрес электронной почты:
 
 ```bash
-git config --global user.name "Егор Загребин"
-git config --global user.email "your-email@example.com"
+git config --global user.name "Тодд Роман"
+git config --global user.email "arenty197@gmail.com"
 ```
 
 После этого был создан первый коммит:

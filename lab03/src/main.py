@@ -1,5 +1,5 @@
 from abstract_factory import CafeFurnitureFactory, OfficeFurnitureFactory, Room
-from builder import ComputerShop, GamingComputerBuilder, OfficeComputerBuilder
+from builder import HouseBuilder, HouseDirector
 from factory_method import EmailService, SmsService
 from singleton import ApplicationSettings
 
@@ -25,8 +25,11 @@ print("Для офиса выбрано:", office.get_furniture())
 print("Для кафе выбрано:", cafe.get_furniture())
 
 print("\nBuilder")
-shop = ComputerShop()
-gaming_computer = shop.create_computer(GamingComputerBuilder())
-office_computer = shop.create_computer(OfficeComputerBuilder())
-print("Игровой компьютер:", gaming_computer.get_description())
-print("Офисный компьютер:", office_computer.get_description())
+builder = HouseBuilder()
+director = HouseDirector(builder)
+small_house = director.build_small_house()
+large_house = director.build_large_house()
+print("Маленький дом:")
+print(small_house)
+print("\nБольшой дом:")
+print(large_house)
