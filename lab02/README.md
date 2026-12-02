@@ -10,8 +10,26 @@
 **Университет:** НИТУ МИСИС, Москва
 **Год:** 2026
 
-## Цель работы
+## Структура работы
 
+```text
+lab02/
+├── README.md
+├── pic1.png
+├── pic2.png
+└── src/
+    ├── main.py
+    ├── contracts/
+    │   ├── Attacker.py
+    │   └── Moveable.py
+    └── models/
+        ├── Archer.py
+        ├── Building.py
+        ├── Fort.py
+        ├── GameObject.py
+        ├── MobileHome.py
+        └── Unit.py
+```
 
 ## Задание
 
@@ -62,7 +80,8 @@ class GameObject:
 `Attacker` определяет метод `attack(unit)`, который принимает объект класса `Unit` и позволяет атаковать другой игровой юнит.
 
 ```python
-class Attacker(GameObject):
+class Attacker(ABC):
+    @abstractmethod
     def attack(self, unit):
         pass
 ```
@@ -70,7 +89,8 @@ class Attacker(GameObject):
 `Moveable` определяет метод `move(x, y)`, который принимает две координаты типа `int` и позволяет изменять положение объекта.
 
 ```python
-class Moveable(GameObject):
+class Moveable(ABC):
+    @abstractmethod
     def move(self, x=int, y=int):
         pass
 ```
