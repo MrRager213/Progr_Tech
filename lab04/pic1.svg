@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="365" height="142" viewBox="0 0 365 142">
+  <rect width="365" height="142" fill="#1e1e1e"/>
+  <g font-family="Consolas, 'Courier New', monospace" font-size="16" fill="#f1f1f1">
+    <text x="8" y="25" fill="#f6d365">Strategy</text>
+    <text x="8" y="52">Обычный билет: 500 руб.</text>
+    <text x="8" y="79">Студенческий билет: 400 руб.</text>
+    <text x="8" y="106">Утренний билет: 350 руб.</text>
+  </g>
+</svg>

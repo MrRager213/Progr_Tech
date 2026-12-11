@@ -18,6 +18,9 @@
 ```text
 lab04/
 ├── README.md
+├── pic1.svg
+├── pic2.svg
+├── pic3.svg
 └── src/
     ├── main.py
     ├── strategy.py
@@ -56,3 +59,207 @@ python .\src\main.py
 ## Результат работы
 
 В работе реализованы паттерны Strategy, Chain of responsibility и Iterator. Для каждого паттерна создан отдельный пример, а его работа показана в файле `main.py`.
+
+## Скриншоты выполнения
+
+### Strategy
+
+![Результат работы стратегии](./pic1.svg)
+
+### Chain of responsibility
+
+![Результат работы цепочки обязанностей](./pic2.svg)
+
+### Iterator
+
+![Результат работы итератора](./pic3.svg)
+
+## Листинг программы
+
+### `src/strategy.py`
+
+```python
+from abc import ABC, abstractmethod
+
+
+class TicketPriceStrategy(ABC):
+    @abstractmethod
+    def get_price(self, base_price):
+        pass
+
+
+class RegularPrice(TicketPriceStrategy):
+    def get_price(self, base_price):
+        return base_price
+
+
+class StudentPrice(TicketPriceStrategy):
+    def get_price(self, base_price):
+        return int(base_price * 0.8)
+
+
+class MorningPrice(TicketPriceStrategy):
+    def get_price(self, base_price):
+        return int(base_price * 0.7)
+
+
+class Ticket:
+    def __init__(self, movie, base_price):
+        self.movie = movie
+        self.base_price = base_price
+        self.price_strategy = RegularPrice()
+
+    def set_price_strategy(self, price_strategy):
+        self.price_strategy = price_strategy
+
+    def get_price(self):
+        return self.price_strategy.get_price(self.base_price)
+```
+
+### `src/chain_of_responsibility.py`
+
+```python
+from abc import ABC, abstractmethod
+
+
+class CinemaQuestion:
+    def __init__(self, topic, text):
+        self.topic = topic
+        self.text = text
+
+
+class CinemaEmployee(ABC):
+    def __init__(self):
+        self.next_employee = None
+
+    def set_next(self, employee):
+        self.next_employee = employee
+        return employee
+
+    def handle(self, question):
+        if self.can_answer(question):
+            return self.answer(question)
+        if self.next_employee is not None:
+            return self.next_employee.handle(question)
+        return "На этот вопрос пока нет ответа: " + question.text
+
+    @abstractmethod
+    def can_answer(self, question):
+        pass
+
+    @abstractmethod
+    def answer(self, question):
+        pass
+
+
+class Cashier(CinemaEmployee):
+    def can_answer(self, question):
+        return question.topic == "ticket"
+
+    def answer(self, question):
+        return "Кассир: вопрос по билету принят. " + question.text
+
+
+class Administrator(CinemaEmployee):
+    def can_answer(self, question):
+        return question.topic == "hall"
+
+    def answer(self, question):
+        return "Администратор: помогу с вопросом по залу. " + question.text
+
+
+class LostAndFoundEmployee(CinemaEmployee):
+    def can_answer(self, question):
+        return question.topic == "lost_item"
+
+    def answer(self, question):
+        return "Сотрудник бюро находок: записал информацию. " + question.text
+```
+
+### `src/iterator.py`
+
+```python
+class MovieSession:
+    def __init__(self, time, movie, hall):
+        self.time = time
+        self.movie = movie
+        self.hall = hall
+
+    def __str__(self):
+        return self.time + " — " + self.movie + ", зал " + str(self.hall)
+
+
+class ScheduleIterator:
+    def __init__(self, sessions):
+        self.sessions = sessions
+        self.position = 0
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.position >= len(self.sessions):
+            raise StopIteration
+        session = self.sessions[self.position]
+        self.position += 1
+        return session
+
+
+class CinemaSchedule:
+    def __init__(self):
+        self.sessions = []
+
+    def add_session(self, session):
+        self.sessions.append(session)
+
+    def __iter__(self):
+        return ScheduleIterator(self.sessions)
+```
+
+### `src/main.py`
+
+```python
+from chain_of_responsibility import (
+    Administrator,
+    Cashier,
+    CinemaQuestion,
+    LostAndFoundEmployee,
+)
+from iterator import CinemaSchedule, MovieSession
+from strategy import MorningPrice, StudentPrice, Ticket
+
+
+print("Strategy")
+ticket = Ticket("Побег из Шоушенка", 500)
+print("Обычный билет:", ticket.get_price(), "руб.")
+ticket.set_price_strategy(StudentPrice())
+print("Студенческий билет:", ticket.get_price(), "руб.")
+ticket.set_price_strategy(MorningPrice())
+print("Утренний билет:", ticket.get_price(), "руб.")
+
+print("\\nChain of responsibility")
+cashier = Cashier()
+administrator = Administrator()
+lost_and_found = LostAndFoundEmployee()
+cashier.set_next(administrator).set_next(lost_and_found)
+
+questions = [
+    CinemaQuestion("ticket", "Можно вернуть билет на вечерний сеанс?"),
+    CinemaQuestion("hall", "В каком зале идёт фильм?"),
+    CinemaQuestion("lost_item", "После сеанса я не нашёл зонт."),
+    CinemaQuestion("food", "До скольки работает бар?"),
+]
+
+for question in questions:
+    print(cashier.handle(question))
+
+print("\\nIterator")
+schedule = CinemaSchedule()
+schedule.add_session(MovieSession("12:00", "Начало", 1))
+schedule.add_session(MovieSession("15:30", "Интерстеллар", 3))
+schedule.add_session(MovieSession("19:10", "Дюна", 2))
+
+print("Расписание на сегодня:")
+for session in schedule:
+    print(session)
+```

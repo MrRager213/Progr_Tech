@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="147" viewBox="0 0 1120 147">
+  <rect width="1120" height="147" fill="#1e1e1e"/>
+  <g font-family="Consolas, 'Courier New', monospace" font-size="16" fill="#f1f1f1">
+    <text x="8" y="25" fill="#f6d365">Chain of responsibility</text>
+    <text x="8" y="52">Кассир: вопрос по билету принят. Можно вернуть билет на вечерний сеанс?</text>
+    <text x="8" y="79">Администратор: помогу с вопросом по залу. В каком зале идёт фильм?</text>
+    <text x="8" y="106">Сотрудник бюро находок: записал информацию. После сеанса я не нашёл зонт.</text>
+    <text x="8" y="133">На этот вопрос пока нет ответа: До скольки работает бар?</text>
+  </g>
+</svg>
