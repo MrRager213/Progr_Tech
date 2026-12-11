@@ -18,9 +18,9 @@
 ```text
 lab04/
 ├── README.md
-├── pic1.svg
-├── pic2.svg
-├── pic3.svg
+├── pic1.png
+├── pic2.png
+├── pic3.png
 └── src/
     ├── main.py
     ├── strategy.py
@@ -64,15 +64,15 @@ python .\src\main.py
 
 ### Strategy
 
-![Результат работы стратегии](./pic1.svg)
+![Результат работы стратегии](./pic1.png)
 
 ### Chain of responsibility
 
-![Результат работы цепочки обязанностей](./pic2.svg)
+![Результат работы цепочки обязанностей](./pic2.png)
 
 ### Iterator
 
-![Результат работы итератора](./pic3.svg)
+![Результат работы итератора](./pic3.png)
 
 ## Листинг программы
 
